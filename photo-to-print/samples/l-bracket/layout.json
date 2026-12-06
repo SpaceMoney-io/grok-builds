@@ -1,0 +1,17 @@
+{
+  "probes": {
+    "bracket_dark": [
+      700,
+      620
+    ],
+    "card_center_light": [
+      254,
+      175
+    ],
+    "card_edge_dark": [
+      40,
+      175
+    ]
+  },
+  "px_per_mm": 5
+}

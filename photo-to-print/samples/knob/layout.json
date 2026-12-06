@@ -1,0 +1,20 @@
+{
+  "probes": {
+    "knob_dark": [
+      400,
+      160
+    ],
+    "hole_light": [
+      400,
+      220
+    ],
+    "coin_center_light": [
+      110,
+      210
+    ],
+    "coin_edge_dark": [
+      50,
+      210
+    ]
+  }
+}

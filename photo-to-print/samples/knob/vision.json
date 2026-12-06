@@ -1,0 +1,58 @@
+{
+  "category": "mechanical",
+  "name": "knob",
+  "summary": "A round knob drawn next to a US quarter outline. The height is not in this front view.",
+  "reference": {
+    "present": true,
+    "kind": "us_quarter",
+    "reference_pixels": 121,
+    "known_mm": 0,
+    "confidence": 0.86,
+    "notes": "Quarter diameter is the scale."
+  },
+  "features": [
+    {
+      "name": "diameter",
+      "description": "Outer diameter",
+      "pixels": 200,
+      "estimated_mm": 40,
+      "confidence": 0.8,
+      "role": "diameter"
+    },
+    {
+      "name": "hole_diameter",
+      "description": "Through hole",
+      "pixels": 40,
+      "estimated_mm": 8,
+      "confidence": 0.7,
+      "role": "hole"
+    },
+    {
+      "name": "overall_z",
+      "description": "Height, not visible",
+      "pixels": 0,
+      "estimated_mm": 12,
+      "confidence": 0.25,
+      "role": "overall_z"
+    },
+    {
+      "name": "overall_x",
+      "description": "Width, same as the diameter",
+      "pixels": 200,
+      "estimated_mm": 40,
+      "confidence": 0.8,
+      "role": "overall_x"
+    },
+    {
+      "name": "overall_y",
+      "description": "Depth, same as the diameter for a round knob",
+      "pixels": 200,
+      "estimated_mm": 40,
+      "confidence": 0.55,
+      "role": "overall_y"
+    }
+  ],
+  "warnings": [
+    "Height is not visible in a straight-on photo. Measure it."
+  ]
+}

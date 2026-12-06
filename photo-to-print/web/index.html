@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo to print</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/assets/vendor/three/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Photo to print</p>
+      <h1>A photo in. A file the printer can use.</h1>
+    </div>
+    <p id="status" class="status">Checking the local server…</p>
+  </header>
+
+  <main>
+    <section class="panel" id="intake">
+      <h2>1. Photo</h2>
+      <p class="lede">Put a coin, a ruler, or a credit card in the frame when you can. One photo is a guess at size. A known object gives the model a scale, and you still confirm the number that matters.</p>
+      <label class="drop" id="drop">
+        <input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+        <span id="drop-label">Drop photos here, or choose files</span>
+      </label>
+      <div class="row">
+        <label>Path
+          <select id="mode">
+            <option value="auto">Auto</option>
+            <option value="mechanical">Mechanical part</option>
+            <option value="organic">Organic shape</option>
+          </select>
+        </label>
+        <label class="grow">Notes
+          <input id="notes" type="text" placeholder="The hole is 8 mm. I measured it.">
+        </label>
+      </div>
+      <div class="actions">
+        <button id="analyze" type="button">Read the photo</button>
+        <div id="samples" class="samples"></div>
+      </div>
+      <p id="form-error" class="error" hidden></p>
+    </section>
+
+    <section class="panel" id="review" hidden>
+      <h2>2. Dimensions</h2>
+      <p id="summary"></p>
+      <p id="reference" class="callout" hidden></p>
+      <p class="lede">These numbers are what get built. Change any you have measured. Leaving an estimate means you are accepting that estimate.</p>
+      <div id="dimensions"></div>
+      <label class="inline">Build as
+        <select id="category">
+          <option value="mechanical">Mechanical CAD (STEP, STL, 3MF, source)</option>
+          <option value="organic">Organic mesh (STL, 3MF)</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="build" type="button">Build the printable files</button>
+      </div>
+      <ul id="spec-warnings" class="warnings"></ul>
+    </section>
+
+    <section class="panel viewer-panel" id="result" hidden>
+      <h2>3. Print</h2>
+      <div id="viewport"></div>
+      <p id="metrics" class="metrics"></p>
+      <ul id="report-warnings" class="warnings"></ul>
+      <ul id="report-notes" class="notes"></ul>
+      <div id="downloads" class="actions"></div>
+      <div id="gallery" class="gallery"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Mechanical parts are for brackets, knobs, and enclosures, and they need a confirmed measurement before a fit matters. Organic shapes are a likeness you can print, not a measured part. PLA grams are the solid mesh at 1.24 g/cm³, not a sliced toolpath.</p>
+  </footer>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

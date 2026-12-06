@@ -1,0 +1,102 @@
+{
+  "category": "mechanical",
+  "name": "knob",
+  "summary": "A round knob drawn next to a US quarter outline. The height is not in this front view.",
+  "reference": {
+    "present": true,
+    "kind": "us_quarter",
+    "reference_pixels": 121.0,
+    "known_mm": 0.0,
+    "confidence": 0.86,
+    "notes": "Quarter diameter is the scale."
+  },
+  "features": [
+    {
+      "name": "diameter",
+      "description": "Outer diameter",
+      "pixels": 200.0,
+      "estimated_mm": 40.0,
+      "confidence": 0.8,
+      "role": "diameter"
+    },
+    {
+      "name": "hole_diameter",
+      "description": "Through hole",
+      "pixels": 40.0,
+      "estimated_mm": 8.0,
+      "confidence": 0.7,
+      "role": "hole"
+    },
+    {
+      "name": "overall_z",
+      "description": "Height, not visible",
+      "pixels": 0.0,
+      "estimated_mm": 12.0,
+      "confidence": 0.25,
+      "role": "overall_z"
+    },
+    {
+      "name": "overall_x",
+      "description": "Width, same as the diameter",
+      "pixels": 200.0,
+      "estimated_mm": 40.0,
+      "confidence": 0.8,
+      "role": "overall_x"
+    },
+    {
+      "name": "overall_y",
+      "description": "Depth, same as the diameter for a round knob",
+      "pixels": 200.0,
+      "estimated_mm": 40.0,
+      "confidence": 0.55,
+      "role": "overall_y"
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "diameter",
+      "description": "Outer diameter",
+      "value_mm": 40.099,
+      "confidence": 0.8,
+      "source": "reference",
+      "role": "diameter"
+    },
+    {
+      "name": "hole_diameter",
+      "description": "Through hole",
+      "value_mm": 8.02,
+      "confidence": 0.7,
+      "source": "reference",
+      "role": "hole"
+    },
+    {
+      "name": "overall_z",
+      "description": "Height, not visible",
+      "value_mm": 12.0,
+      "confidence": 0.25,
+      "source": "estimated",
+      "role": "overall_z"
+    },
+    {
+      "name": "overall_x",
+      "description": "Width, same as the diameter",
+      "value_mm": 40.099,
+      "confidence": 0.8,
+      "source": "reference",
+      "role": "overall_x"
+    },
+    {
+      "name": "overall_y",
+      "description": "Depth, same as the diameter for a round knob",
+      "value_mm": 40.099,
+      "confidence": 0.55,
+      "source": "reference",
+      "role": "overall_y"
+    }
+  ],
+  "warnings": [
+    "Height is not visible in a straight-on photo. Measure it."
+  ],
+  "mm_per_pixel": 0.20049586776859504,
+  "needs_confirmation": true
+}

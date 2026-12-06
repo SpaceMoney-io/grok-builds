@@ -1,0 +1,86 @@
+{
+  "category": "mechanical",
+  "name": "l_bracket",
+  "summary": "An L-bracket drawn next to an ID-1 card outline. Depth is not visible in this one view.",
+  "reference": {
+    "present": true,
+    "kind": "credit_card_width",
+    "reference_pixels": 428.0,
+    "known_mm": 0.0,
+    "confidence": 0.9,
+    "notes": "The long edge of the card outline is the scale."
+  },
+  "features": [
+    {
+      "name": "overall_x",
+      "description": "Length of the foot",
+      "pixels": 400.0,
+      "estimated_mm": 80.0,
+      "confidence": 0.8,
+      "role": "overall_x"
+    },
+    {
+      "name": "overall_y",
+      "description": "Depth, not visible in this view",
+      "pixels": 0.0,
+      "estimated_mm": 30.0,
+      "confidence": 0.3,
+      "role": "overall_y"
+    },
+    {
+      "name": "overall_z",
+      "description": "Height of the upright",
+      "pixels": 250.0,
+      "estimated_mm": 50.0,
+      "confidence": 0.8,
+      "role": "overall_z"
+    },
+    {
+      "name": "thickness",
+      "description": "Material thickness",
+      "pixels": 40.0,
+      "estimated_mm": 8.0,
+      "confidence": 0.75,
+      "role": "thickness"
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "overall_x",
+      "description": "Length of the foot",
+      "value_mm": 80.0,
+      "confidence": 0.8,
+      "source": "reference",
+      "role": "overall_x"
+    },
+    {
+      "name": "overall_y",
+      "description": "Depth, not visible in this view",
+      "value_mm": 30.0,
+      "confidence": 0.3,
+      "source": "estimated",
+      "role": "overall_y"
+    },
+    {
+      "name": "overall_z",
+      "description": "Height of the upright",
+      "value_mm": 50.0,
+      "confidence": 0.8,
+      "source": "reference",
+      "role": "overall_z"
+    },
+    {
+      "name": "thickness",
+      "description": "Material thickness",
+      "value_mm": 8.0,
+      "confidence": 0.75,
+      "source": "reference",
+      "role": "thickness"
+    }
+  ],
+  "warnings": [
+    "Depth is a guess from a single view. Measure it before this bracket has to fit."
+  ],
+  "mm_per_pixel": 0.19999999999999998,
+  "needs_confirmation": true
+}

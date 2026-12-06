@@ -1,0 +1,42 @@
+{
+  "category": "organic",
+  "name": "blob_figure",
+  "summary": "A drawn two-lobe figure on a white background. There is no reference object, so the height is a guess.",
+  "reference": {
+    "present": false,
+    "kind": "none",
+    "reference_pixels": 0,
+    "known_mm": 0,
+    "confidence": 0,
+    "notes": ""
+  },
+  "features": [
+    {
+      "name": "overall_z",
+      "description": "Standing height",
+      "pixels": 0,
+      "estimated_mm": 80,
+      "confidence": 0.25,
+      "role": "overall_z"
+    },
+    {
+      "name": "overall_x",
+      "description": "Width",
+      "pixels": 0,
+      "estimated_mm": 45,
+      "confidence": 0.2,
+      "role": "overall_x"
+    },
+    {
+      "name": "overall_y",
+      "description": "Depth",
+      "pixels": 0,
+      "estimated_mm": 25,
+      "confidence": 0.15,
+      "role": "overall_y"
+    }
+  ],
+  "warnings": [
+    "No reference object is in the frame. The organic path will look like the drawing, not match a caliper."
+  ]
+}

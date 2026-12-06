@@ -1,0 +1,9 @@
+{
+  "solid_volume_mm3": 29280,
+  "bbox_mm": [
+    80,
+    30,
+    50
+  ],
+  "watertight": true
+}

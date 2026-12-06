@@ -1,0 +1,10 @@
+.venv/
+data/
+out/
+.env
+__pycache__/
+.pytest_cache/
+*.pyc
+samples/figurine/_build/
+dist/
+*.egg-info/

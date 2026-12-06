@@ -1,0 +1,20 @@
+services:
+  librarian:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      XAI_BASE_URL: ${XAI_BASE_URL:-https://api.x.ai/v1}
+      XAI_MODEL: ${XAI_MODEL:-grok-4.7}
+      XAI_REASONING_EFFORT: ${XAI_REASONING_EFFORT:-low}
+      LIBRARIAN_DATA: /data
+      LIBRARIAN_ADMIN_TOKEN: ${LIBRARIAN_ADMIN_TOKEN:-demo-admin}
+      LIBRARIAN_ORG: ${LIBRARIAN_ORG:-Acme Inspection}
+      LIBRARIAN_PROJECT_ID: ${LIBRARIAN_PROJECT_ID:-acme-demo}
+      BRIDGE_ADAPTER: ${BRIDGE_ADAPTER:-0}
+    volumes:
+      - librarian-data:/data
+
+volumes:
+  librarian-data:

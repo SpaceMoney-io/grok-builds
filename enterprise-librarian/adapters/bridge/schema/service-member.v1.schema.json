@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grok-builds.local/bot-bridge/service-member.v1.schema.json",
+  "title": "Bot Bridge service member v1",
+  "$defs": {
+    "ServiceManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "serviceId", "org", "signPub", "encPub", "tools", "maxBlobBytes", "signature"],
+      "properties": {
+        "v": { "const": 1 },
+        "serviceId": { "type": "string", "minLength": 1 },
+        "org": { "type": "string", "minLength": 1 },
+        "signPub": { "type": "string", "minLength": 43 },
+        "encPub": { "type": "string", "minLength": 43 },
+        "tools": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Tool" }
+        },
+        "maxBlobBytes": { "type": "integer", "minimum": 1 },
+        "signature": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "inputSchema"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "inputSchema": { "type": "object" }
+      }
+    },
+    "ServiceGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "kind", "projectId", "serviceId", "org", "endpoint", "signPub", "encPub", "allowedTools", "receiveLabel", "issuerOwnerId", "issuerSignPub", "issuedAt", "signature"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "service_grant" },
+        "projectId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "org": { "type": "string" },
+        "endpoint": { "type": "string" },
+        "signPub": { "type": "string" },
+        "encPub": { "type": "string" },
+        "allowedTools": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "receiveLabel": { "enum": ["PROJECT", "PUBLIC"] },
+        "issuerOwnerId": { "type": "string" },
+        "issuerSignPub": { "type": "string" },
+        "issuedAt": { "type": "string" },
+        "signature": { "type": "string" }
+      }
+    },
+    "ServiceCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "kind", "requestId", "callerBotId", "callerOwnerId", "projectId", "serviceId", "tool", "label", "nonce", "timestamp", "ciphertext", "membership", "grant", "signature"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "service_call" },
+        "requestId": { "type": "string" },
+        "callerBotId": { "type": "string" },
+        "callerOwnerId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "tool": { "type": "string" },
+        "label": { "enum": ["SECRET", "PRIVATE", "PROJECT", "PUBLIC"] },
+        "nonce": { "type": "string", "minLength": 16 },
+        "timestamp": { "type": "string" },
+        "ciphertext": { "type": "string" },
+        "membership": { "type": "object" },
+        "grant": { "$ref": "#/$defs/ServiceGrant" },
+        "signature": { "type": "string" }
+      }
+    },
+    "ServiceResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "kind", "requestId", "serviceId", "projectId", "callerBotId", "label", "nonce", "timestamp", "ok", "error", "ciphertext", "blobs", "signature"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "service_response" },
+        "requestId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "callerBotId": { "type": "string" },
+        "label": { "enum": ["SECRET", "PRIVATE", "PROJECT", "PUBLIC"] },
+        "nonce": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "ok": { "type": "boolean" },
+        "error": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "enum": [
+                "bad_request",
+                "bad_signature",
+                "unknown_tool",
+                "forbidden",
+                "not_allowed",
+                "rate_limited",
+                "replay",
+                "bad_label",
+                "payload_too_large",
+                "blob_too_large",
+                "unavailable"
+              ]
+            }
+          ]
+        },
+        "ciphertext": { "type": "string" },
+        "blobs": { "type": "array", "items": { "$ref": "#/$defs/BlobRef" } },
+        "signature": { "type": "string" }
+      }
+    },
+    "BlobRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "mediaType", "byteLength"],
+      "properties": {
+        "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "mediaType": { "type": "string" },
+        "byteLength": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

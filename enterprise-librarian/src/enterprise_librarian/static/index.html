@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enterprise Librarian</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230f5c57'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="mark">EL</div>
+    <div>
+      <p class="eyebrow">Tenant space</p>
+      <h1>Enterprise Librarian</h1>
+    </div>
+    <p id="who" class="who">Not signed in</p>
+  </header>
+
+  <section id="gate" class="gate">
+    <div class="card">
+      <h2>Open the space</h2>
+      <p>Synthetic Acme manuals are already indexed. A real company must authorize its own uploads. Grok commentary never replaces the cited page.</p>
+      <button id="enter-tech" type="button">Enter as technician</button>
+      <form id="admin-form">
+        <label>Admin token <input id="admin-token" type="password" autocomplete="current-password" placeholder="demo-admin" /></label>
+        <button type="submit">Enter as admin</button>
+      </form>
+    </div>
+  </section>
+
+  <main id="app" hidden>
+    <nav class="tabs">
+      <button type="button" data-tab="chat" class="on">Technician chat</button>
+      <button type="button" data-tab="admin" id="admin-tab" hidden>Library admin</button>
+    </nav>
+
+    <section id="chat" class="layout">
+      <div class="thread">
+        <div class="prompts">
+          <button type="button" data-q="what components are in the GHB circuit">GHB circuit</button>
+          <button type="button" data-q="error E-217 on the Acme system">Error E-217</button>
+          <button type="button" id="load-sel">Paste sample SEL</button>
+        </div>
+        <div id="transcript"></div>
+        <form id="ask-form">
+          <textarea id="question" rows="4" placeholder="Ask about a circuit, an error code, or paste a SEL / syslog / Redfish log"></textarea>
+          <button type="submit">Ask</button>
+        </form>
+      </div>
+      <aside id="evidence" class="evidence">
+        <h2>Cited pages</h2>
+        <p class="muted">Answers name the document, revision, and page. Highlights are drawn on the rendered page.</p>
+      </aside>
+    </section>
+
+    <section id="admin" hidden>
+      <div class="admin-grid">
+        <form id="upload-form" class="card">
+          <h2>Upload</h2>
+          <label>Title <input name="title" required /></label>
+          <label>Revision <input name="revision" required value="A" /></label>
+          <label>Type
+            <select name="doc_type">
+              <option value="manual">Manual</option>
+              <option value="server_guide">Server guide</option>
+              <option value="literature">Literature</option>
+              <option value="schematic">Schematic</option>
+              <option value="image">Image</option>
+            </select>
+          </label>
+          <label>Label
+            <select name="confidentiality">
+              <option value="internal">internal</option>
+              <option value="confidential">confidential</option>
+            </select>
+          </label>
+          <label>File <input name="file" type="file" required accept=".pdf,.docx,.png,.jpg,.jpeg,.webp" /></label>
+          <button type="submit">Index document</button>
+        </form>
+        <div class="card">
+          <h2>Index</h2>
+          <table>
+            <thead><tr><th>Title</th><th>Rev</th><th>Status</th><th>Pages</th><th>Review</th><th>Label</th></tr></thead>
+            <tbody id="doc-rows"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Low-confidence reads</h2>
+          <div id="review"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "probes": {
+    "body_dark": [
+      240,
+      380
+    ],
+    "background_light": [
+      20,
+      20
+    ]
+  }
+}

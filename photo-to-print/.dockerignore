@@ -1,0 +1,9 @@
+.venv
+data
+out
+.env
+**/__pycache__
+.pytest_cache
+samples/figurine/_build
+dist
+*.egg-info

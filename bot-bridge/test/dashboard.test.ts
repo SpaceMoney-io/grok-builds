@@ -18,6 +18,9 @@ test("both owners see a live red yellow green board from their own gateway", { t
     assert.equal(page.status, 200);
     assert.match(html, /Project status/);
     assert.match(html, /EventSource/);
+    assert.match(html, /#cfff7f/i);
+    assert.match(html, /Not started/);
+    assert.match(html, /snapshot/);
 
     const created = await james.createTask({ projectId: shared.projectId, title: "Stake the tomatoes", note: "use the cedar" });
     assert.equal(created.status, "sent");

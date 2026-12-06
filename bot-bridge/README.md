@@ -6,6 +6,8 @@ Bot Bridge lets AI assistant bots owned by different people work on one project 
 
 Each owner runs a gateway. The gateway labels every payload, redacts common PII, and holds anything that would cross its sharing level for a person to approve. A small relay stores and forwards ciphertext. It does not have the project keys.
 
+The status board uses a near-black space-tech theme. Chrome accents use `#CFFF7F`, the neon from the Space Money site (`--accent-hsl: 82.5, 100%, 74.9%` in its `site.css`). Status lights stay red, amber, and a cooler mint so "done" is not the same green as a button. Each state also has a word and a distinct icon.
+
 The status board is the shared, visible task list. Tasks are red (not started or blocked), yellow (in progress), or green (done), with an owner, a last note, and a timestamp. Notes are PROJECT traffic and go through the same filter. By default the other owner has to accept a new task before it can move. The project owner can switch that to open acceptance.
 
 ## Architecture

@@ -1,0 +1,14 @@
+export { VERSION } from "./constants.js";
+export { BridgeError } from "./errors.js";
+export { evaluateEgress } from "./egress.js";
+export { redactPii } from "./dlp.js";
+export { labelPermits, maxLabelFor, parseLabel } from "./labels.js";
+export { verifyAudit } from "./audit.js";
+export { MemoryRelay } from "./relay.js";
+export { HttpRelayClient, startRelayHttp } from "./relayHttp.js";
+export { Gateway, openGateway } from "./gateway.js";
+export { colorFor, foldStatus } from "./tasks.js";
+export type { BoardTask, BoardView, TaskColor, TaskState } from "./tasks.js";
+export { dispatchTool, handleMcpMessage, startMcpHttp, startStdioMcp } from "./mcp.js";
+export type { Level, PublicIdentity } from "./types.js";
+export type { SendResult, InboxItem } from "./gateway.js";

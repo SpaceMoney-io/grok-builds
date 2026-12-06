@@ -1,0 +1,23 @@
+{
+  "name": "bot-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Share project work between AI assistant bots without leaking what each bot knows about its owner.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "test": "node --import tsx --test test/*.test.ts",
+    "demo": "node --import tsx demo/two-owners.ts",
+    "start:relay": "node dist/cli/relay.js",
+    "start:mcp": "node dist/cli/mcp.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

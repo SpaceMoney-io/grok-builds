@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.json ./
 RUN npm ci
 COPY src ./src
-RUN npx tsc
+RUN npm run build
 
 FROM node:22-alpine
 WORKDIR /app

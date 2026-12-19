@@ -30,9 +30,20 @@ async function readJson(response) {
   return payload;
 }
 
+let busyCount = 0;
+
 function setBusy(button, busy, label) {
   button.disabled = busy;
   if (label) button.textContent = label;
+  busyCount += busy ? 1 : -1;
+  if (busyCount < 0) busyCount = 0;
+  document.documentElement.classList.toggle("is-working", busyCount > 0);
+}
+
+function themeHex(name, fallback) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const hex = /^#[0-9a-fA-F]{6}/.test(raw) ? raw.slice(0, 7) : fallback;
+  return Number.parseInt(hex.slice(1), 16);
 }
 
 filesInput.addEventListener("change", () => {
@@ -194,6 +205,16 @@ function showMesh(url) {
     const size = geometry.boundingBox.getSize(new THREE.Vector3());
     viewer.mesh.geometry.dispose();
     viewer.mesh.geometry = geometry;
+    if (viewer.edges) {
+      viewer.mesh.remove(viewer.edges);
+      viewer.edges.geometry.dispose();
+    }
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geometry, 40),
+      viewer.edgeMaterial
+    );
+    viewer.mesh.add(edges);
+    viewer.edges = edges;
     // Print files are Z-up. Three.js is Y-up, so stand the preview on the bed.
     viewer.mesh.rotation.x = -Math.PI / 2;
     viewer.grid.position.y = -size.z / 2;
@@ -203,29 +224,39 @@ function showMesh(url) {
 }
 
 function makeViewer(host) {
+  const space = themeHex("--viewport-bg", "#05070b");
+  const metal = themeHex("--metal", "#d5dbe3");
+  const accent = themeHex("--accent", "#cfff7f");
+  const gridLine = themeHex("--grid", "#8b949e");
+  const gridMajor = themeHex("--grid-strong", "#c5ccd4");
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0xf7f1e8, 1);
+  renderer.setClearColor(space, 1);
   host.replaceChildren(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-  const key = new THREE.DirectionalLight(0xffffff, 1.1);
-  key.position.set(1, 2, 1.4);
+  scene.add(new THREE.AmbientLight(0xe7edf3, 0.72));
+  const key = new THREE.DirectionalLight(0xffffff, 1.7);
+  key.position.set(1.6, 2.8, 2.0);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xd7c4b0, 0.4);
-  fill.position.set(-2, 0.5, -1);
+  const fill = new THREE.DirectionalLight(0xc5ced8, 0.55);
+  fill.position.set(-1.8, 1.0, 1.6);
   scene.add(fill);
+  const rim = new THREE.DirectionalLight(accent, 0.35);
+  rim.position.set(-2.4, 1.5, -2.6);
+  scene.add(rim);
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0xb5683d, metalness: 0.05, roughness: 0.55 })
+    new THREE.MeshPhongMaterial({ color: metal, specular: 0xffffff, shininess: 72 })
   );
   scene.add(mesh);
-    const grid = new THREE.GridHelper(200, 10, 0xd7c4b0, 0xe6d8c8);
-    scene.add(grid);
-    const state = {
-      renderer, scene, camera, mesh, grid, distance: 80, yaw: 0.6, pitch: 0.4, dragging: false,
-    };
+  const edgeMaterial = new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.9 });
+  const grid = new THREE.GridHelper(200, 10, gridMajor, gridLine);
+  scene.add(grid);
+  const state = {
+    renderer, scene, camera, mesh, grid, edgeMaterial, edges: null,
+    distance: 80, yaw: 0.6, pitch: 0.4, dragging: false,
+  };
   function resize() {
     const width = host.clientWidth || 640;
     const height = host.clientHeight || 420;

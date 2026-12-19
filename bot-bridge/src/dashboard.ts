@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { LIMITS } from "./constants.js";
 import { BridgeError, isBridgeError } from "./errors.js";
 import type { Gateway } from "./gateway.js";
 import { isRecord } from "./util.js";
+
+const themeCss = readFileSync(new URL("./dashboard-theme.css", import.meta.url), "utf8");
 
 /** Local owner dashboard. Plaintext is produced by this gateway, never by the relay. */
 export function dashboardHtml(): string {
@@ -13,38 +16,12 @@ export function dashboardHtml(): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project status</title>
   <style>
-    :root { color-scheme: light; --ink: #1c1915; --muted: #5c564c; --line: #e4ddd2; --paper: #f7f4ee; --card: #fffdf9; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font: 15px/1.45 "Iowan Old Style", Palatino, Georgia, serif; color: var(--ink); background: var(--paper); }
-    header, main { width: min(1100px, calc(100% - 32px)); margin: 0 auto; }
-    header { padding: 28px 0 8px; }
-    h1 { font-size: 1.8rem; margin: 0 0 6px; }
-    p.lede { margin: 0; color: var(--muted); max-width: 62ch; }
-    form.add { display: grid; gap: 8px; grid-template-columns: 1.4fr 1.6fr 1fr auto; margin: 18px 0; }
-    input, select, button, textarea { font: inherit; color: inherit; }
-    input, select, textarea { border: 1px solid var(--line); background: white; border-radius: 8px; padding: 8px 10px; }
-    button { border: 0; border-radius: 8px; padding: 8px 12px; background: #243124; color: #f7f4ee; cursor: pointer; }
-    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-    .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
-    section { background: transparent; }
-    section h2 { font-size: 0.95rem; margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
-    .swatch { width: 0.75rem; height: 0.75rem; border-radius: 99px; display: inline-block; }
-    .swatch.red { background: #c23b3b; } .swatch.yellow { background: #e0a100; } .swatch.green { background: #2f8f4e; }
-    article { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px; margin: 0 0 10px; }
-    article.red { border-left-color: #c23b3b; } article.yellow { border-left-color: #e0a100; } article.green { border-left-color: #2f8f4e; }
-    article h3 { margin: 0 0 4px; font-size: 1.05rem; }
-    .meta, .note { color: var(--muted); margin: 0 0 8px; }
-    .badge { display: inline-block; font-size: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; margin-left: 6px; }
-    .row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .error { color: #8d1d1d; min-height: 1.2em; }
-    footer { color: var(--muted); font-size: 0.85rem; padding: 8px 0 32px; }
-    @media (max-width: 800px) {
-      form.add, .columns { grid-template-columns: 1fr; }
-    }
+${themeCss}
   </style>
 </head>
 <body>
   <header>
+    <p class="eyebrow">Bot bridge</p>
     <h1>Project status</h1>
     <p class="lede" id="lede">Red is not started or blocked, yellow is in progress, and green is done. Notes are project-level and filtered before they leave this account.</p>
     <p class="error" id="error" role="status"></p>
@@ -56,9 +33,9 @@ export function dashboardHtml(): string {
     </form>
   </header>
   <main class="columns">
-    <section><h2><span class="swatch red"></span>Red</h2><div id="red"></div></section>
-    <section><h2><span class="swatch yellow"></span>Yellow</h2><div id="yellow"></div></section>
-    <section><h2><span class="swatch green"></span>Green</h2><div id="green"></div></section>
+    <section><h2><span class="led red" aria-hidden="true"></span>Red <span class="col-label">Not started or blocked</span></h2><div id="red"></div></section>
+    <section><h2><span class="led yellow" aria-hidden="true"></span>Yellow <span class="col-label">In progress</span></h2><div id="yellow"></div></section>
+    <section><h2><span class="led green" aria-hidden="true"></span>Green <span class="col-label">Done</span></h2><div id="green"></div></section>
   </main>
   <footer id="foot"></footer>
   <script>
@@ -97,6 +74,15 @@ export function dashboardHtml(): string {
     function card(board, task) {
       const article = document.createElement("article");
       article.className = task.color;
+      const pill = document.createElement("p");
+      pill.className = "pill " + task.color;
+      const icon = document.createElement("span");
+      icon.className = "led-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = STATUS_ICONS[task.state] || STATUS_ICONS.not_started;
+      const pillLabel = document.createElement("span");
+      pillLabel.textContent = STATUS_LABELS[task.state] || task.state;
+      pill.append(icon, pillLabel);
       const title = document.createElement("h3");
       title.textContent = task.title;
       if (task.acceptance === "pending") {
@@ -112,7 +98,7 @@ export function dashboardHtml(): string {
       const note = document.createElement("p");
       note.className = "note";
       note.textContent = task.note || "No note yet.";
-      article.append(title, meta, note);
+      article.append(pill, title, meta, note);
       const row = document.createElement("div");
       row.className = "row";
       const mine = task.assigneeOwnerId === board.self.ownerId;
@@ -172,9 +158,31 @@ export function dashboardHtml(): string {
       article.appendChild(row);
       return article;
     }
+    const STATUS_LABELS = {
+      proposed: "Awaiting acceptance",
+      not_started: "Not started",
+      blocked: "Blocked",
+      in_progress: "In progress",
+      done: "Done"
+    };
+    const STATUS_ICONS = {
+      proposed: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.2" stroke-dasharray="2.2 1.8"/></svg>',
+      not_started: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.2"/></svg>',
+      blocked: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3.2" width="2.4" height="9.6" rx="0.4"/><rect x="9.6" y="3.2" width="2.4" height="9.6" rx="0.4"/></svg>',
+      in_progress: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.2 3.2 L12.4 8 L5.2 12.8 Z"/></svg>',
+      done: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.2 8.2 L6.4 11.4 L12.8 4.6"/></svg>'
+    };
+    const snapshot = params.get("snapshot") === "1";
+    async function refresh() {
+      if (!projectId) return;
+      render(await api("/board/tasks?projectId=" + encodeURIComponent(projectId)));
+    }
     async function run(work) {
       showError("");
-      try { await work(); } catch (error) { showError(error.message || error); }
+      try {
+        await work();
+        if (snapshot) await refresh();
+      } catch (error) { showError(error.message || error); }
     }
     async function start() {
       if (!projectId) {
@@ -187,12 +195,6 @@ export function dashboardHtml(): string {
         location.search = "?project=" + encodeURIComponent(projects[0].projectId);
         return;
       }
-      const source = new EventSource("/board/events?projectId=" + encodeURIComponent(projectId));
-      source.onmessage = (event) => {
-        render(JSON.parse(event.data));
-        showError("");
-      };
-      source.onerror = () => showError("Live updates paused. Reload to reconnect.");
       document.querySelector("#add").addEventListener("submit", (event) => {
         event.preventDefault();
         const data = new FormData(event.target);
@@ -210,6 +212,16 @@ export function dashboardHtml(): string {
           event.target.reset();
         });
       });
+      if (snapshot) {
+        await refresh();
+        return;
+      }
+      const source = new EventSource("/board/events?projectId=" + encodeURIComponent(projectId));
+      source.onmessage = (event) => {
+        render(JSON.parse(event.data));
+        showError("");
+      };
+      source.onerror = () => showError("Live updates paused. Reload to reconnect.");
     }
     start().catch((error) => showError(error.message || error));
   </script>

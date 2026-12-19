@@ -1,0 +1,208 @@
+/*
+  Space-tech theme for the project status board.
+  Brand accent is the neon from https://spacemoney.io site.css:
+  --accent-hsl: 82.5, 100%, 74.9% which is #CFFF7F.
+  That green is UI chrome only. Status green is a cooler mint LED so a
+  "done" pill is not mistaken for a brand button.
+  Text colors below are at least WCAG AA (4.5:1) on their backgrounds.
+*/
+
+:root {
+  color-scheme: dark;
+  --bg: #07090c;
+  --bg-raise: #10141a;
+  --card: #161a20;
+  --card-border: #8d97a6;
+  --text: #e4e7ec;
+  --muted: #b4bbc6;
+  --brand: #cfff7f;
+  --brand-ink: #07090c;
+  --danger: #ffb4bc;
+  --status-red: #ff5c6a;
+  --status-red-bg: #2a1216;
+  --status-yellow: #ffc44d;
+  --status-yellow-bg: #2a220f;
+  --status-green: #3ee0a2;
+  --status-green-bg: #0e2420;
+  --focus: #cfff7f;
+  --font: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", "ui-monospace", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 15px/1.45 var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(207, 255, 127, 0.08), transparent 55%),
+    var(--bg);
+}
+
+header, main, footer {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+header { padding: 28px 0 8px; }
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.8rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+p.lede, footer, .meta, .note { color: var(--muted); }
+
+p.lede { margin: 0; max-width: 68ch; }
+
+form.add {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1.4fr 1.6fr 1fr auto;
+  margin: 18px 0;
+}
+
+input, select, button, textarea { font: inherit; color: var(--text); }
+
+input, select, textarea {
+  border: 1px solid var(--card-border);
+  background: var(--bg-raise);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+input:focus, select:focus, button:focus-visible, textarea:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  font-weight: 550;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+section h2 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--text);
+}
+
+.col-label {
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 0.82rem;
+}
+
+article {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 0 0 10px;
+}
+
+article h3 {
+  margin: 8px 0 4px;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.meta, .note { margin: 0 0 8px; }
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  padding: 1px 7px;
+  vertical-align: middle;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.pill.red { background: var(--status-red-bg); border-color: var(--status-red); box-shadow: 0 0 12px rgba(255, 92, 106, 0.45); }
+.pill.yellow { background: var(--status-yellow-bg); border-color: var(--status-yellow); box-shadow: 0 0 12px rgba(255, 196, 77, 0.4); }
+.pill.green { background: var(--status-green-bg); border-color: var(--status-green); box-shadow: 0 0 12px rgba(62, 224, 162, 0.45); }
+
+.led, .led-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.led { border-radius: 99px; }
+.led.red { background: var(--status-red); box-shadow: 0 0 8px var(--status-red); }
+.led.yellow { background: var(--status-yellow); box-shadow: 0 0 8px var(--status-yellow); }
+.led.green { background: var(--status-green); box-shadow: 0 0 8px var(--status-green); }
+
+.led-icon svg { width: 100%; height: 100%; display: block; }
+.pill.red .led-icon { color: var(--status-red); filter: drop-shadow(0 0 4px var(--status-red)); }
+.pill.yellow .led-icon { color: var(--status-yellow); filter: drop-shadow(0 0 4px var(--status-yellow)); }
+.pill.green .led-icon { color: var(--status-green); filter: drop-shadow(0 0 4px var(--status-green)); }
+
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row input { flex: 1 1 100%; min-width: 0; }
+.row select { max-width: 11rem; }
+
+.error { color: var(--danger); min-height: 1.2em; }
+
+footer { font-size: 0.85rem; padding: 8px 0 32px; }
+
+@media (max-width: 800px) {
+  form.add, .columns { grid-template-columns: 1fr; }
+}

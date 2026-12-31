@@ -1,4 +1,5 @@
 import { canonicalJson, sha256Hex } from "./util.js";
+import { redactObject } from "./dlp.js";
 
 export type AuditDirection =
   | "egress"
@@ -31,7 +32,7 @@ export function appendAudit(
 ): AuditEntry {
   const prevHash = log.length === 0 ? GENESIS : log[log.length - 1]!.hash;
   const index = log.length;
-  const detail = JSON.parse(canonicalJson(partial.detail)) as Record<string, unknown>;
+  const detail = redactObject(JSON.parse(canonicalJson(partial.detail))) as Record<string, unknown>;
   const body = {
     index,
     prevHash,

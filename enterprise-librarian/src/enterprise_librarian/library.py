@@ -21,6 +21,7 @@ from enterprise_librarian.datacenter import parse_logs, rank_hypotheses
 from enterprise_librarian.extract import OCR_INSTRUCTIONS, SCHEMATIC_INSTRUCTIONS
 from enterprise_librarian.grok_client import ANSWER_SCHEMA, OCR_SCHEMA, SCHEMATIC_SCHEMA
 from enterprise_librarian.index import embed, exact_tokens, find_error_code, search
+from enterprise_librarian.redaction import redact_pii
 from enterprise_librarian.settings import Settings
 
 SCHEMA = """
@@ -405,7 +406,7 @@ class Library:
                 """INSERT INTO documents
                 (id, title, revision, doc_type, confidentiality, filename, media_type, stored_path, status, page_count, error, created_at)
                 VALUES (?,?,?,?,?,?,?,?, 'indexing', 0, NULL, ?)""",
-                (doc_id, title, revision, doc_type, confidentiality, path.name, media, str(stored), now()),
+                (doc_id, redact_pii(title), redact_pii(revision), doc_type, confidentiality, redact_pii(path.name), media, str(stored), now()),
             )
         try:
             if suffix == ".pdf":
@@ -422,7 +423,7 @@ class Library:
                 conn.execute("UPDATE documents SET status='ready', page_count=? WHERE id=?", (count, doc_id))
         except Exception as exc:
             with self._lock, self._connect() as conn:
-                conn.execute("UPDATE documents SET status='failed', error=? WHERE id=?", (str(exc), doc_id))
+                conn.execute("UPDATE documents SET status='failed', error=? WHERE id=?", (redact_pii(str(exc)), doc_id))
             raise
         return doc_id
 
@@ -681,14 +682,14 @@ class Library:
                 out.append(
                     {
                         "id": row["id"],
-                        "title": row["title"],
+                        "title": redact_pii(row["title"]),
                         "revision": row["revision"],
                         "doc_type": row["doc_type"],
                         "confidentiality": row["confidentiality"],
-                        "filename": row["filename"],
+                        "filename": redact_pii(row["filename"]),
                         "status": row["status"],
                         "page_count": row["page_count"],
-                        "error": row["error"],
+                        "error": redact_pii(row["error"]) if row["error"] is not None else None,
                         "low_confidence_count": low,
                     }
                 )
@@ -1312,14 +1313,16 @@ class Library:
     def _audit(self, actor: Actor, action: str, question: str, result: dict) -> None:
         doc_ids = sorted({c["document_id"] for c in result.get("citations") or []})
         pages = [f"{c['document_id']}:{c['page']}" for c in result.get("citations") or []]
-        summary = (result.get("answer") or "")[:240]
+        summary = redact_pii(str(result.get("answer") or ""))[:240]
         with self._lock, self._connect() as conn:
             conn.execute(
                 """INSERT INTO audit
                 (ts, actor_id, owner_id, role, action, question, doc_ids, pages, excerpt_chars, sharing, result_summary)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    now(), actor.actor_id, actor.owner_id, actor.role, action, question,
+                    now(), redact_pii(actor.actor_id) if actor.actor_id else actor.actor_id,
+                    redact_pii(actor.owner_id) if actor.owner_id else actor.owner_id, actor.role, redact_pii(action),
+                    redact_pii(question),
                     json.dumps(doc_ids), json.dumps(pages), len(result.get("answer") or ""),
                     result.get("sharing") or "PROJECT", summary,
                 ),

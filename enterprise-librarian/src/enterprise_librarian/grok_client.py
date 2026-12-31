@@ -17,6 +17,8 @@ from typing import Any
 
 import httpx
 
+from enterprise_librarian.redaction import redact_object
+
 RESPONSES_PATH = "/responses"
 DEFAULT_MODEL = "grok-4.7"
 
@@ -180,7 +182,7 @@ class GrokClient:
                 }
             )
         content.append({"type": "input_text", "text": user_text})
-        body = {
+        body = redact_object({
             "model": self.model,
             "store": False,
             "reasoning": {"effort": effort or self.effort},
@@ -196,7 +198,7 @@ class GrokClient:
                     "schema": schema,
                 }
             },
-        }
+        }, _preserve_images=True)
         response = self._http.post(RESPONSES_PATH, json=body)
         response.raise_for_status()
         text = output_text(response.json())

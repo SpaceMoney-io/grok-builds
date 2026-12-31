@@ -12,6 +12,7 @@ import trimesh
 from photo_to_print.cad.sandbox import execute
 from photo_to_print.config import Settings
 from photo_to_print.errors import BuildError, PhotoToPrintError
+from photo_to_print.grok_client import _redact_credentials
 from photo_to_print.mesh.exporting import write_3mf, write_stl
 from photo_to_print.mesh.printability import analyze_print, match_overall_size, scale_to_anchor
 from photo_to_print.mesh.repair import has_flat_base, load_mesh, orient_flat_base, repair_mesh, seat_on_bed
@@ -130,7 +131,7 @@ def build_mechanical(
                 "attempt": index + 1,
                 "language": language,
                 "ok": result.ok,
-                "error": None if result.ok else result.stderr,
+                "error": None if result.ok else (_redact_credentials(result.stderr) if result.stderr else result.stderr),
                 "source": model_source,
             }
         )
@@ -138,7 +139,7 @@ def build_mechanical(
             break
         error = result.stderr
     if result is None or not result.ok or result.stl_path is None:
-        detail = error or "CAD did not produce a solid."
+        detail = (_redact_credentials(error) if error else error) or "CAD did not produce a solid."
         raise BuildError(f"CAD failed after {len(attempts)} attempt(s). Last error: {detail}")
     mesh = load_mesh(result.stl_path)
     mesh, report, _notes = _prepare(mesh, spec, settings)

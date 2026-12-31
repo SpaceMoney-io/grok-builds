@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from photo_to_print.catalog import get_sample, list_samples
 from photo_to_print.config import Settings, load_settings
 from photo_to_print.errors import PhotoToPrintError
-from photo_to_print.grok_client import GrokClient, sniff_mime
+from photo_to_print.grok_client import GrokClient, _redact_credentials, sniff_mime
 from photo_to_print.pipeline import BuildResult, analyze_photos, build
 from photo_to_print.spec import PartSpec
 
@@ -118,7 +118,7 @@ def create_app(settings: Settings | None = None, client: GrokClient | None = Non
 
     @app.exception_handler(PhotoToPrintError)
     def _expected(_request, exc: PhotoToPrintError):
-        return JSONResponse(status_code=exc.status, content={"error": str(exc)})
+        return JSONResponse(status_code=exc.status, content={"error": _redact_credentials(str(exc))})
 
     @app.get("/api/health")
     def health():

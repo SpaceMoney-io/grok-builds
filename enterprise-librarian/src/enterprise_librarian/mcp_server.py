@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from enterprise_librarian.redaction import redact_object, redact_pii
+
 PROTOCOL = "2024-11-05"
 
 TOOLS = [
@@ -116,16 +118,16 @@ def _call_tool(library, params: dict, headers: dict) -> dict:
             docs = library.documents()
             outcome = {"documents": docs, "sharing": "PROJECT", "answer": f"{len(docs)} documents."}
         else:
-            return {"content": [{"type": "text", "text": f"Unknown tool {name}"}], "isError": True}
+            return {"content": [{"type": "text", "text": redact_pii(f"Unknown tool {name}")}], "isError": True}
     except Exception as exc:
-        message = getattr(exc, "message", str(exc))
+        message = redact_pii(str(getattr(exc, "message", str(exc))))
         return {"content": [{"type": "text", "text": message}], "isError": True}
     return {"content": _content(outcome), "isError": False}
 
 
 def _content(outcome: dict) -> list[dict]:
     public = {key: value for key, value in outcome.items() if key != "images"}
-    blocks = [{"type": "text", "text": json.dumps(public, ensure_ascii=False)}]
+    blocks = [{"type": "text", "text": json.dumps(redact_object(public), ensure_ascii=False)}]
     for image in outcome.get("images") or []:
         blocks.append(
             {
@@ -142,7 +144,7 @@ def _result(msg_id, result: dict) -> dict:
 
 
 def _error(msg_id, code: int, message: str) -> dict:
-    return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}
+    return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": redact_pii(message)}}
 
 
 def serve_stdio(library) -> None:

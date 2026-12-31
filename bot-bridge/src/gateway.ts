@@ -1190,7 +1190,7 @@ export class Gateway {
     const id = await this.publishPayload(project, input.kind, {
       label: decision.effectiveLabel,
       body: decision.redactedBody,
-      title: input.title,
+      title: input.title === null ? null : redactPii(input.title).text,
       releasedFrom: null,
       approvalId: null,
     }, {
@@ -1281,7 +1281,7 @@ export class Gateway {
       const id = await this.publishPayload(project, item.kind, {
         label: onWire,
         body: redacted.text,
-        title: item.title,
+        title: item.title === null ? null : redactPii(item.title).text,
         releasedFrom: item.effectiveLabel,
         approvalId: item.id,
       }, {
@@ -1356,7 +1356,7 @@ export class Gateway {
       redactedBody: input.decision.redactedBody,
       redactionTypes: input.decision.redactionTypes,
       kind: input.kind,
-      title: input.title,
+      title: input.title === null ? null : redactPii(input.title).text,
       status: "pending",
       fleetTargetBotId: input.fleetTargetBotId,
       fromBotId: input.fromBotId,
@@ -2043,9 +2043,9 @@ function presentApproval(item: ApprovalItem): Record<string, unknown> {
     effectiveLabel: item.effectiveLabel,
     reasons: item.reasons,
     preview: item.redactedBody.slice(0, 240),
-    originalBody: item.originalBody,
+    originalBody: redactPii(item.originalBody).text,
     kind: item.kind,
-    title: item.title,
+    title: item.title === null ? null : redactPii(item.title).text,
     createdAt: item.createdAt,
   };
 }

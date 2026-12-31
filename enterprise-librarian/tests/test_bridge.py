@@ -180,7 +180,8 @@ def test_policy_before_decrypt(client, app, settings):
     assert held["error"] == "bad_label"
     assert held["label"] == "PUBLIC"
     broken, _ = _call(bridge, tool="ask", args={"question": "what components are in the GHB circuit"})
-    broken["signature"] = "a" * 40 if False else broken["signature"][:-1] + ("A" if broken["signature"][-1] != "A" else "B")
+    signature = broken["signature"]
+    broken["signature"] = ("A" if signature[0] != "A" else "B") + signature[1:]
     bad = client.post("/v1/calls", content=json.dumps(broken), headers={"content-type": "application/json"}).json()
     assert bad["error"] == "bad_signature"
     missing = _call(bridge, tool="export_document", args={})[0]

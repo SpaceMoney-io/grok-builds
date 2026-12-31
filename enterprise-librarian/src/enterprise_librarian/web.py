@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from enterprise_librarian.library import AccessError, Library
 from enterprise_librarian.mcp_server import handle_rpc
+from enterprise_librarian.redaction import redact_pii
 from enterprise_librarian.samples import (
     BMC_PSU,
     REDFISH_DIMM,
@@ -182,7 +183,7 @@ def create_app(settings: Settings, grok=None, library: Library | None = None) ->
 
     @app.exception_handler(AccessError)
     async def access_error(_, exc: AccessError):
-        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": redact_pii(str(exc.message))}})
 
     return app
 

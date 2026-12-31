@@ -111,6 +111,185 @@ def sniff_mime(image: bytes) -> str:
     return "image/png"
 
 
+def _credential_spans(text: str) -> list[tuple[int, int]]:
+    size = len(text)
+
+    def matches(at: int, word: str) -> bool:
+        if at + len(word) > size:
+            return False
+        part = text[at:at + len(word)]
+        return part == word or (part.isascii() and part.lower() == word)
+
+    def digit(at: int) -> bool:
+        return at < size and "0" <= text[at] <= "9"
+
+    def escaped_space(at: int) -> int:
+        if at + 1 < size and text[at] == "\\" and text[at + 1] in "nrt":
+            return 2
+        return 0
+
+    def token_end(at: int) -> int:
+        while at < size:
+            char = text[at]
+            if char.isspace() or char == '"':
+                break
+            if char == "\\":
+                following = at
+                while following < size and text[following] == "\\":
+                    following += 1
+                if following < size and (text[following] == '"' or text[following] in "nrt"):
+                    break
+                at = following
+                continue
+            at += 1
+        return at
+
+    def boundary(at: int) -> bool:
+        if at >= size:
+            return True
+        char = text[at]
+        if char.isspace() or char == '"':
+            return True
+        if char == "\\":
+            following = at
+            while following < size and text[following] == "\\":
+                following += 1
+            return following < size and (text[following] == '"' or text[following] in "nrt")
+        return False
+
+    def skip_space(at: int) -> int:
+        while at < size:
+            if text[at].isspace():
+                at += 1
+            elif escaped_space(at):
+                at += 2
+            else:
+                break
+        return at
+
+    def marker_end(at: int) -> int:
+        if matches(at, "[redacted]"):
+            return at + len("[redacted]")
+        if matches(at, "[redacted:"):
+            cursor = at + len("[redacted:")
+            for kind in ("api_key", "email", "phone", "address", "account", "ssn", "card"):
+                if matches(cursor, kind + "]"):
+                    return cursor + len(kind) + 1
+        return -1
+
+    spans: list[tuple[int, int]] = []
+    i = 0
+    while i < size:
+        char = text[i]
+        lower = char.lower() if char.isascii() else char
+        if lower == "d" and (matches(i, "discord.com") or matches(i, "discordapp.com")):
+            cursor = i + (len("discord.com") if matches(i, "discord.com") else len("discordapp.com"))
+            if matches(cursor, "/api/"):
+                cursor += len("/api/")
+                valid = True
+                if matches(cursor, "v") and digit(cursor + 1):
+                    cursor += 2
+                    while digit(cursor):
+                        cursor += 1
+                    if cursor < size and text[cursor] == "/":
+                        cursor += 1
+                    else:
+                        valid = False
+                if valid and matches(cursor, "webhooks/"):
+                    start = cursor + len("webhooks/")
+                    cursor = start
+                    while digit(cursor):
+                        cursor += 1
+                    if cursor > start and cursor < size and text[cursor] == "/":
+                        cursor += 1
+                        token = cursor
+                        while cursor < size:
+                            c = text[cursor]
+                            if ("a" <= c <= "z") or ("A" <= c <= "Z") or ("0" <= c <= "9") or c in "_-":
+                                cursor += 1
+                            else:
+                                break
+                        if cursor > token:
+                            spans.append((start, cursor))
+                            i = cursor
+                            continue
+                    if cursor > i:
+                        i = cursor
+                        continue
+        if lower == "s":
+            scheme = 0
+            if matches(i, "sharedkeylite"):
+                scheme = len("sharedkeylite")
+            elif matches(i, "sharedkey"):
+                scheme = len("sharedkey")
+            if scheme:
+                start = skip_space(i + scheme)
+                if start > i + scheme:
+                    cursor = start
+                    while cursor < size:
+                        c = text[cursor]
+                        if ("a" <= c <= "z") or ("A" <= c <= "Z") or ("0" <= c <= "9") or c in "_-":
+                            cursor += 1
+                        else:
+                            break
+                    end = -1
+                    if cursor > start and cursor < size and text[cursor] == ":":
+                        signature = token_end(cursor + 1)
+                        if signature > cursor + 1:
+                            end = signature
+                    elif marker_end(start) != -1:
+                        cursor = marker_end(start)
+                        while cursor < size and text[cursor] == "]":
+                            cursor += 1
+                        following = skip_space(cursor)
+                        if following > cursor and not boundary(following):
+                            end = token_end(following)
+                    if end != -1:
+                        spans.append((start, end))
+                        i = end
+                        continue
+        if lower == "b":
+            scheme = 0
+            if matches(i, "bearer"):
+                scheme = len("bearer")
+            elif matches(i, "basic"):
+                scheme = len("basic")
+            if scheme:
+                start = skip_space(i + scheme)
+                if not boundary(start):
+                    end = token_end(start)
+                    cursor = start
+                    while True:
+                        marked = marker_end(cursor)
+                        if marked == -1:
+                            break
+                        while marked < end and text[marked] == "]":
+                            marked += 1
+                        if marked < end:
+                            break
+                        following = skip_space(end)
+                        if boundary(following):
+                            break
+                        cursor = following
+                        end = token_end(following)
+                    spans.append((i, end))
+                    i = end
+                    continue
+        i += 1
+    return spans
+
+
+def _redact_credentials(text: str) -> str:
+    out: list[str] = []
+    at = 0
+    for start, end in _credential_spans(text):
+        out.append(text[at:start])
+        out.append("[redacted]")
+        at = end
+    out.append(text[at:])
+    return "".join(out)
+
+
 class GrokClient:
     def __init__(self, settings: Settings, http: httpx.Client | None = None):
         self.settings = settings
@@ -130,13 +309,41 @@ class GrokClient:
             )
         return {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
 
+    def _redact(self, text: str) -> str:
+        key = self.settings.api_key
+        if key:
+            text = text.replace(key, "[redacted]")
+        return _redact_credentials(text)
+
+    def _redact_output(self, value: Any) -> Any:
+        if not isinstance(value, (dict, list)):
+            return self._redact(value) if isinstance(value, str) else value
+        result: Any = {} if isinstance(value, dict) else []
+        stack: list[tuple[Any, Any]] = [(value, result)]
+        while stack:
+            source, target = stack.pop()
+            items = source.items() if isinstance(source, dict) else enumerate(source)
+            for key, item in items:
+                if isinstance(item, (dict, list)):
+                    child: Any = {} if isinstance(item, dict) else []
+                    stack.append((item, child))
+                elif isinstance(item, str):
+                    child = self._redact(item)
+                else:
+                    child = item
+                if isinstance(target, dict):
+                    target[self._redact(key) if isinstance(key, str) else key] = child
+                else:
+                    target.append(child)
+        return result
+
     def _post_json(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
         try:
             response = self.http.post(path, headers=self._headers(), json=body)
         except httpx.HTTPError as exc:
-            raise GrokError(f"Could not reach the xAI API at {self.settings.base_url}: {exc}") from exc
+            raise GrokError(self._redact(f"Could not reach the xAI API at {self.settings.base_url}: {exc}")) from exc
         if response.status_code >= 400:
-            detail = response.text[:500].replace(self.settings.api_key, "[redacted]")
+            detail = self._redact(response.text)[:500]
             raise GrokError(f"xAI API {response.status_code} on {path}: {detail}")
         try:
             payload = response.json()
@@ -174,7 +381,7 @@ class GrokClient:
                 },
             },
         )
-        return parse_json_object(output_text(payload))
+        return self._redact_output(parse_json_object(output_text(payload)))
 
     def vision_spec(self, images: list[bytes], notes: str) -> dict[str, Any]:
         if not images:
@@ -231,10 +438,10 @@ class GrokClient:
         if error:
             text += (
                 "\n\nThe previous script failed. Fix it. Do not repeat the same mistake.\n"
-                f"Error:\n{(error or '')[:4000]}\n"
+                f"Error:\n{self._redact(error or '')[:4000]}\n"
             )
             if previous_source:
-                text += f"\nPrevious source:\n{previous_source[:8000]}\n"
+                text += f"\nPrevious source:\n{self._redact(previous_source)[:8000]}\n"
         content.append({"type": "input_text", "text": text})
         program = self._response_json(
             system=CAD_SYSTEM,
@@ -267,7 +474,7 @@ class GrokClient:
             downloaded = self.http.get(url, timeout=self.settings.timeout_s)
             downloaded.raise_for_status()
         except httpx.HTTPError as exc:
-            raise GrokError(f"Could not download the generated image: {exc}") from exc
+            raise GrokError(self._redact(f"Could not download the generated image: {exc}")) from exc
         return downloaded.content
 
     def _edit_image(self, body: dict[str, Any]) -> bytes:
@@ -279,12 +486,12 @@ class GrokClient:
         try:
             response = self.http.post(path, headers=self._headers(), json=body)
         except httpx.HTTPError as exc:
-            raise GrokError(f"Could not reach the xAI image API: {exc}") from exc
+            raise GrokError(self._redact(f"Could not reach the xAI image API: {exc}")) from exc
         if response.status_code == 400 and any(key in body for key in optional):
             slim = {key: value for key, value in body.items() if key not in optional}
             return self._post_json(path, slim)
         if response.status_code >= 400:
-            detail = response.text[:500].replace(self.settings.api_key, "[redacted]")
+            detail = self._redact(response.text)[:500]
             raise GrokError(f"xAI API {response.status_code} on {path}: {detail}")
         try:
             payload = response.json()
